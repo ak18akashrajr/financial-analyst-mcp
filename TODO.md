@@ -51,11 +51,11 @@ _No High items open — H1–H6 are all done (see Archive)._
       and the drag-select XIRR badge runs on these hypothetical values. Decide whether any of these should
       change before touching them. Code: [`portfolioTimeline.ts`](src/lib/portfolioTimeline.ts).
 **Goals / projections**
-- [ ] **M12. Two monthly-rate conventions.** Exact `(1+r)^(1/12)−1` in `projectXIRR` /
-      `simulateCrash` / `replayCrisis`; nominal `r/12` in
-      [`projectionEngine.ts:128`](src/lib/projectionEngine.ts),
-      [`monteCarloAdvanced.ts:35,145`](src/lib/monteCarloAdvanced.ts). 12% stated → 12.68%
-      effective on the `r/12` tabs; 10y ×3.30 vs ×3.106. Pick one and document. `[checked]`
+- ~~**M12. Two monthly-rate conventions.**~~ — **done (batch 8, PR pending).** Exact `(1+r)^(1/12)−1` is now
+      the single convention, via [`annualToMonthlyRate`](src/lib/monthlyRate.ts), used by the Monte Carlo drift
+      ([`projectionEngine.ts`](src/lib/projectionEngine.ts)), the goal Monte Carlo, FIRE, and the step-up
+      equivalent in [`monteCarloAdvanced.ts`](src/lib/monteCarloAdvanced.ts). Forecast's fitted drift
+      (`forecast.ts`, `fit.driftAnnual / 12`) is not a projection and was left as is. `[checked]`
 - [ ] **M13. FIRE age is a median over only the paths that reach FI, capped at retirement age.**
       [`monteCarloAdvanced.ts:160-169,210-213`](src/lib/monteCarloAdvanced.ts). At a 60.6% reach
       rate the page shows 45; counting non-reachers gives 48. Already-FI at m=0 is never detected.
@@ -189,6 +189,15 @@ remains.
 
 <details>
 <summary>Archive (completed)</summary>
+
+- [x] **Calculation audit, batch 8 — M12** (2026-11-26). Branch `fix/audit-medium-batch-8-monthly-rate`, PR pending.
+      One monthly-rate convention: `(1+r)^(1/12) − 1` (new [`monthlyRate.ts`](src/lib/monthlyRate.ts)). The old
+      `r/12` made 12% compound to 12.68% effective and 10y ×3.30 instead of ×3.106. Frontend only, no edge-function
+      change. Tests: [monthly-rate.test.ts](src/test/monthly-rate.test.ts) (new); the M11 step-up example in
+      [monte-carlo-advanced.test.ts](src/test/monte-carlo-advanced.test.ts) now uses the exact rate (flat plan
+      ₹19.99L, previously ₹20.48L). Full-suite failures in `app-layout`, `reports-page`, `side-nav-grouping`,
+      `mobile-top-nav`, `sip-summary`, `privacy-persistence` and `theme-init-script` also fail on `main`; not caused
+      by this batch.
 
 - [x] **Calculation audit, batch 7 — Low items that needed no owner decision** (2026-10-12). Branch
       `fix/audit-batch-7`, PR pending (number to be filled in on opening). Edge-function parts (price-fetch
