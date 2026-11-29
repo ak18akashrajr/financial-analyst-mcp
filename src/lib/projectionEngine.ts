@@ -3,6 +3,8 @@
  * 5 scenarios: XIRR, Crash, Monte Carlo, Sequence of Returns, Inflation
  */
 
+import { annualToMonthlyRate } from './monthlyRate';
+
 export interface ProjectionInputs {
   initialInvestment: number;
   monthlySIP: number;
@@ -27,7 +29,7 @@ export function projectXIRR(inputs: ProjectionInputs, currentXIRR: number | null
   const conservativeRate = xirr * 0.8; // −20%
 
   const buildTimeline = (annualRate: number) => {
-    const monthlyRate = Math.pow(1 + annualRate, 1 / 12) - 1;
+    const monthlyRate = annualToMonthlyRate(annualRate);
     let value = inputs.initialInvestment;
     const timeline: { year: number; value: number }[] = [{ year: 0, value }];
 
@@ -68,7 +70,7 @@ export interface CrashScenarioResult {
 export function simulateCrash(inputs: ProjectionInputs): CrashScenarioResult {
   const drops = [20, 35, 50];
   const annualReturn = inputs.expectedReturnPct / 100;
-  const monthlyRate = Math.pow(1 + annualReturn, 1 / 12) - 1;
+  const monthlyRate = annualToMonthlyRate(annualReturn);
 
   const scenarios = drops.map(dropPct => {
     const drop = dropPct / 100;
@@ -125,7 +127,7 @@ function gaussianRandom(): number {
 export function runMonteCarlo(inputs: ProjectionInputs, numSims = 1000): MonteCarloResult {
   const annualMean = inputs.expectedReturnPct / 100;
   const annualStdDev = 0.18; // typical equity volatility
-  const monthlyMean = annualMean / 12;
+  const monthlyMean = annualToMonthlyRate(annualMean);
   const monthlyStdDev = annualStdDev / Math.sqrt(12);
   const months = inputs.timeHorizonYears * 12;
   const years = inputs.timeHorizonYears;

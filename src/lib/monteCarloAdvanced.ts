@@ -6,6 +6,8 @@
  *  - Historical stress replay against real crisis-window daily returns
  */
 
+import { annualToMonthlyRate } from './monthlyRate';
+
 function gaussianRandom(): number {
   let u = 0, v = 0;
   while (u === 0) u = Math.random();
@@ -32,7 +34,7 @@ export interface GoalMCResult {
 
 export function runGoalMonteCarlo(inp: GoalMCInputs, sims = 1000): GoalMCResult {
   const months = Math.max(1, Math.round(inp.yearsToTarget * 12));
-  const muM = inp.expectedReturn / 12;
+  const muM = annualToMonthlyRate(inp.expectedReturn);
   const sdM = inp.volatility / Math.sqrt(12);
 
   const finals: number[] = [];
@@ -78,11 +80,12 @@ export function runGoalMonteCarlo(inp: GoalMCInputs, sims = 1000): GoalMCResult 
  * First-year monthly SIP that, stepping up by `stepUpRate` every year, reaches the SAME corpus as a flat
  * `flatSIP` — i.e. equal future value at `annualReturn`, not merely equal rupees contributed.
  *
- * Uses the goal simulation's own growth: each month the balance grows by `annualReturn / 12` and the SIP is
+ * Uses the goal simulation's own growth: each month the balance grows by `(1 + annualReturn)^(1/12) − 1` and the SIP is
  * added at month end, and the step-up applies from the start of every 12-month block. Money contributed later
  * has less time to grow, so a step-up plan needs a higher year-1 amount than "same total rupees" suggests: the
- * old rupee-matching formula (`flat × years ÷ Σ1.1^y`) left its suggestion ~7.5% short of the flat corpus
- * (₹10,000/mo × 10y @10% → ₹20.48L flat, ₹6,275 step-up reached only ₹18.95L). Under a year there is no
+ * old rupee-matching formula (`flat × years ÷ Σ1.1^y`) left its suggestion ~7% short of the flat corpus
+ * (₹10,000/mo × 10y @10%, exact monthly rate → ₹19.99L flat; the ₹6,275 step-up reached only ₹18.55L; the
+ * equal-future-value step-up is ₹6,759). Under a year there is no
  * step yet, so the step-up equivalent is just the flat SIP (the old formula returned `flat × years`).
  */
 export function stepUpEquivalentSIP(
@@ -92,7 +95,7 @@ export function stepUpEquivalentSIP(
   stepUpRate = 0.1,
 ): number {
   const months = Math.max(1, Math.round(yearsToTarget * 12));
-  const g = 1 + annualReturn / 12;
+  const g = 1 + annualToMonthlyRate(annualReturn);
   let flatUnits = 0; // future value of ₹1/month, flat
   let stepUnits = 0; // future value of ₹1/month in year 1, growing by stepUpRate each year
   for (let m = 1; m <= months; m++) {
@@ -168,8 +171,8 @@ export function simulateFire(inp: FireInputs, sims = 600): FireResult {
   const monthlySpendAtRet = inp.monthlyExpenseToday * Math.pow(1 + inp.inflation, accumYears);
   const requiredCorpusAtRetirement = (monthlySpendAtRet * 12) / inp.swrPct;
 
-  const muAccM = inp.expectedReturn / 12;
-  const muDrawM = inp.postRetReturn / 12;
+  const muAccM = annualToMonthlyRate(inp.expectedReturn);
+  const muDrawM = annualToMonthlyRate(inp.postRetReturn);
   const sdM = inp.volatility / Math.sqrt(12);
 
   const accumFinals: number[] = [];
@@ -225,7 +228,7 @@ export function simulateFire(inp: FireInputs, sims = 600): FireResult {
   const gap = Math.max(0, requiredCorpusAtRetirement - projP50);
 
   // Additional SIP needed (rough closed-form: annuity-due FV)
-  const monthlyRate = inp.expectedReturn / 12;
+  const monthlyRate = annualToMonthlyRate(inp.expectedReturn);
   const nMonths = accumYears * 12;
   const fvFactor = nMonths > 0 && monthlyRate > 0
     ? (Math.pow(1 + monthlyRate, nMonths) - 1) / monthlyRate

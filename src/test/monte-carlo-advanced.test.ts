@@ -109,7 +109,8 @@ describe('replayCrisis', () => {
  */
 function expectedCorpus(sipForMonth: (m: number) => number, months: number, annualReturn: number): number {
   let v = 0;
-  for (let m = 1; m <= months; m++) v = v * (1 + annualReturn / 12) + sipForMonth(m);
+  const monthly = (1 + annualReturn) ** (1 / 12) - 1; // exact monthly compounding, written out here on purpose
+  for (let m = 1; m <= months; m++) v = v * (1 + monthly) + sipForMonth(m);
   return v;
 }
 
@@ -128,10 +129,11 @@ describe('stepUpEquivalentSIP — equal future value, not equal rupees (audit M1
   });
 
   it('asks for more in year 1 than the old equal-rupees formula, which fell short of the flat corpus', () => {
-    // The audit's example: the old formula's ₹6,275 reached only ~₹18.95L against ₹20.48L for the flat plan.
+    // The audit's example under the exact monthly rate (1.10^(1/12) − 1): the flat plan reaches ~₹19.99L (the old
+    // r/12 convention gave ₹20.48L). The old formula's ₹6,275 reaches only ~₹18.55L against it (~7.2% short).
     const flatCorpus = expectedCorpus(() => flat, months, r);
-    expect(flatCorpus).toBeGreaterThan(2_040_000);
-    expect(flatCorpus).toBeLessThan(2_060_000);
+    expect(flatCorpus).toBeGreaterThan(1_990_000);
+    expect(flatCorpus).toBeLessThan(2_010_000);
 
     const oldFactor = (1 - 1.1 ** years) / (1 - 1.1);
     const oldStepUp = (flat * years) / oldFactor; // ~6,275
