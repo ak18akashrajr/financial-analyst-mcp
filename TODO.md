@@ -3,28 +3,27 @@
 Running list of action items for this repo. Add new items to the bottom of the relevant section;
 check items off (`- [x]`) when merged, and note the PR number.
 
-## Status as of 2026-11-26 — immediate next action
+## Status as of 2026-11-29 — immediate next action
 
-Two branches are pushed to `origin` and ready for a PR; neither is merged or opened yet.
+Both branches from the last status note are merged:
 
-- **`fix/audit-medium-batch-8-monthly-rate`** (commit `c0ad27a`) — closes **M12** below (one
-  monthly-rate convention, `(1+r)^(1/12)−1`, across the Monte Carlo/FIRE/step-up code). Frontend
-  only, no edge-function deploy needed. Tests and `tsc --noEmit` pass. **Not pushed yet** — push
-  it, then open the PR.
-- **`fix/pre-existing-test-failures`** (commit `a5ddcd2`, pushed) — unrelated to the audit: a
-  Node 25+ environment bug (an experimental global `localStorage`/`sessionStorage` with no working
-  methods was shadowing jsdom's own) was causing 44 local test failures across 7 files
-  (`app-layout`, `reports-page`, `side-nav-grouping`, `mobile-top-nav`, `sip-summary`,
-  `privacy-persistence`, `theme-init-script`). CI runs Node 22 and was never affected. Fixed with a
-  guarded shim in [`src/test/setup.ts`](src/test/setup.ts) that only installs when the global is
-  broken. Full suite now passes 1352/1352. **Next: open a PR for this branch too.**
+- **`fix/audit-medium-batch-8-monthly-rate`** — merged via
+  [PR #220](https://github.com/ak18akashrajr/financial-analyst-mcp/pull/220). Closes **M12**
+  below (one monthly-rate convention, `(1+r)^(1/12)−1`, across the Monte Carlo/FIRE/step-up code).
+  Frontend only, no edge-function deploy needed.
+- **`fix/pre-existing-test-failures`** — merged via
+  [PR #218](https://github.com/ak18akashrajr/financial-analyst-mcp/pull/218). Unrelated to the
+  audit: a Node 25+ environment bug (an experimental global `localStorage`/`sessionStorage` with
+  no working methods was shadowing jsdom's own) was causing 44 local test failures across 7 files.
+  CI runs Node 22 and was never affected. Fixed with a guarded shim in
+  [`src/test/setup.ts`](src/test/setup.ts) that only installs when the global is broken. Full
+  suite now passes 1352/1352.
 
-**Immediate action:** open PRs for both branches above (`gh pr create` or the compare links), get
-the three required checks green, merge. After that, the remaining Medium items (M1, M3, M5, M7,
-M13, M15–M19, M21, M23) are all blocked on the owner decisions in the "Questions that block (or
-shape) the fixes above" section further down — answer those next, in particular M15 (relabel vs.
-recompute portfolio volatility) and M17 (reject oversells at entry, including a SQL RPC change)
-where the owner has already been asked to pick.
+**Immediate action:** the remaining Medium items (M1, M3, M5, M7, M13, M15–M19, M21, M23) are all
+blocked on the owner decisions in the "Questions that block (or shape) the fixes above" section
+further down — answer those next, in particular M15 (relabel vs. recompute portfolio volatility)
+and M17 (reject oversells at entry, including a SQL RPC change) where the owner has already been
+asked to pick.
 
 ## Open: calculation audit (2026-10-01)
 
@@ -74,7 +73,8 @@ _No High items open — H1–H6 are all done (see Archive)._
       and the drag-select XIRR badge runs on these hypothetical values. Decide whether any of these should
       change before touching them. Code: [`portfolioTimeline.ts`](src/lib/portfolioTimeline.ts).
 **Goals / projections**
-- ~~**M12. Two monthly-rate conventions.**~~ — **done (batch 8, PR pending).** Exact `(1+r)^(1/12)−1` is now
+- ~~**M12. Two monthly-rate conventions.**~~ — **done (batch 8,
+      [PR #220](https://github.com/ak18akashrajr/financial-analyst-mcp/pull/220)).** Exact `(1+r)^(1/12)−1` is now
       the single convention, via [`annualToMonthlyRate`](src/lib/monthlyRate.ts), used by the Monte Carlo drift
       ([`projectionEngine.ts`](src/lib/projectionEngine.ts)), the goal Monte Carlo, FIRE, and the step-up
       equivalent in [`monteCarloAdvanced.ts`](src/lib/monteCarloAdvanced.ts). Forecast's fitted drift
@@ -213,7 +213,8 @@ remains.
 <details>
 <summary>Archive (completed)</summary>
 
-- [x] **Calculation audit, batch 8 — M12** (2026-11-26). Branch `fix/audit-medium-batch-8-monthly-rate`, PR pending.
+- [x] **Calculation audit, batch 8 — M12** (2026-11-26). Branch `fix/audit-medium-batch-8-monthly-rate`,
+      merged via [PR #220](https://github.com/ak18akashrajr/financial-analyst-mcp/pull/220).
       One monthly-rate convention: `(1+r)^(1/12) − 1` (new [`monthlyRate.ts`](src/lib/monthlyRate.ts)). The old
       `r/12` made 12% compound to 12.68% effective and 10y ×3.30 instead of ×3.106. Frontend only, no edge-function
       change. Tests: [monthly-rate.test.ts](src/test/monthly-rate.test.ts) (new); the M11 step-up example in
